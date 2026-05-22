@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "644379319864",
+    "project_id": "proyecto-8222c",
+    "storage_bucket": "proyecto-8222c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:644379319864:android:e1aeb6402e3e470d7d10cd",
+        "android_client_info": {
+          "package_name": "com.example.morty_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGveM_5FOP7M14MRZYYXU0BnDXdHMo0T0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

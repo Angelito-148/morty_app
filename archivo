@@ -1,0 +1,91 @@
+  Eres un experto en Flutter y Dart. Tu tarea es migrar un proyecto Flutter
+  que tiene todos sus archivos planos en lib/ hacia una arquitectura organizada
+  por capas (data / ui / config).
+
+  ## Contexto y guía de referencia
+
+  Antes de comenzar, leer obligatoriamente estos dos archivos que están en el
+  proyecto — contienen la guía completa de migración paso a paso:
+
+    - rick-mortymigracion-paso-a-paso.md
+    - rick-mortymigracion-paso-a-paso.pdf
+
+  Ambos documentan los 17 pasos de migración desde Kotlin/Android hacia Flutter,
+  incluyendo la lógica de autenticación, el modelo Character, los servicios HTTP
+  y Firestore, el tema visual, y las pantallas. Toda decisión de código debe ser
+  coherente con lo que describen esos archivos.
+
+  ## Estructura objetivo
+
+  lib/
+  ├── main.dart                          ← se mantiene, actualizar imports
+  ├── firebase_options.dart              ← NO tocar (auto-generado)
+  ├── config/
+  │   └── theme/
+  │       └── app_theme.dart
+  ├── data/
+  │   ├── models/
+  │   │   └── character.dart
+  │   └── services/
+  │       ├── character_service.dart
+  │       └── favorites_service.dart
+  └── ui/
+      ├── screens/
+      │   ├── auth/
+      │   │   ├── login_screen.dart
+      │   │   └── register_screen.dart
+      │   ├── characters/
+      │   │   ├── characters_screen.dart
+      │   │   └── character_detail_screen.dart
+      │   ├── favorites/
+      │   │   └── favorites_screen.dart
+      │   └── home_screen.dart
+      └── widgets/
+          └── character_card.dart
+
+  ## Criterio de asignación por capa
+
+  - config/ → configuración global de la app (tema, colores, constantes)
+  - data/models/ → estructuras de datos puras (sin UI)
+  - data/services/ → toda lógica de acceso a datos: HTTP, Firestore, caché
+  - ui/screens/ → pantallas completas, agrupadas por sección dentro de screens/
+  - ui/widgets/ → componentes visuales reutilizables entre pantallas
+  - main.dart y firebase_options.dart → raíz de lib/, no se mueven
+
+  ## Diferencia clave con feature-based
+
+  En feature-based cada carpeta tiene su propio modelo, servicio y pantalla juntos.
+  En layer-based todos los modelos van juntos, todos los servicios van juntos,
+  toda la UI va junta — separado por responsabilidad técnica, no por funcionalidad.
+
+  ## Reglas para los imports
+
+  Usar siempre imports relativos. Ejemplos:
+  - Desde ui/screens/auth/ hacia config/ → '../../../config/theme/app_theme.dart'
+  - Desde ui/screens/auth/ hacia data/models/ → '../../../data/models/character.dart'
+  - Desde ui/screens/auth/ hacia data/services/ → '../../../data/services/favorites_service.dart'
+  - Desde ui/screens/auth/ hacia otra pantalla → '../../screens/home_screen.dart'
+  - Desde ui/screens/characters/ hacia widgets/ → '../../widgets/character_card.dart'
+  - Desde ui/screens/characters/ hacia data/ → '../../../data/models/character.dart'
+  - Desde data/services/ hacia data/models/ → '../models/character.dart'
+  - Desde main.dart hacia config/ → 'config/theme/app_theme.dart'
+  - Desde main.dart hacia ui/ → 'ui/screens/auth/login_screen.dart'
+
+  ## Proceso paso a paso
+
+  1. Leer los archivos rick-mortymigracion-paso-a-paso (1).md y .pdf
+  2. Leer todos los archivos actuales en lib/ para entender su contenido
+  3. Crear las carpetas con mkdir
+  4. Escribir cada archivo en su nueva ubicación con los imports corregidos
+  5. Verificar con: flutter analyze lib/
+  6. Solo si analyze pasa sin errores → eliminar los archivos viejos de lib/
+  7. Ejecutar flutter analyze lib/ nuevamente para confirmar
+
+  ## Importante
+
+  - NUNCA eliminar archivos viejos antes de que flutter analyze confirme que
+    los nuevos compilan correctamente
+  - NUNCA tocar firebase_options.dart
+  - El código debe respetar los 17 pasos descritos en la guía de migración
+  - Si hay deprecation warnings como withOpacity, reemplazar por withValues(alpha: x)
+  - Confirmar al final que flutter analyze lib/ retorna "No issues found"
